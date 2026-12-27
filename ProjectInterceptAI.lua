@@ -73,6 +73,7 @@ local screen = Instance.new("ScreenGui")
 screen.Name = "ProjectInterceptAI"
 screen.ResetOnSpawn = false
 screen.IgnoreGuiInset = true
+screen.DisplayOrder = 1000
 screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screen.Parent = playerGui
 
@@ -81,6 +82,7 @@ window.Name = "MainWindow"
 window.AnchorPoint = Vector2.new(0.5, 0.5)
 window.Position = UDim2.fromScale(0.5, 0.5)
 window.Size = UDim2.new(0.9, 0, 0.84, 0)
+window.Visible = false
 window.BackgroundColor3 = COLORS.background
 window.BorderSizePixel = 0
 window.Parent = screen
@@ -131,19 +133,15 @@ closeButton.TextColor3 = COLORS.text
 closeButton.TextSize = 23
 closeButton.Parent = header
 addCorner(closeButton, 8)
-local globalDragConnection
 closeButton.Activated:Connect(function()
-	if globalDragConnection then
-		globalDragConnection:Disconnect()
-	end
-	screen:Destroy()
+	window.Visible = false
 end)
 
 local statusCard = Instance.new("Frame")
 statusCard.Name = "Status"
 statusCard.Position = UDim2.new(0, 12, 0, 74)
 statusCard.Size = UDim2.new(1, -24, 0, 100)
-statusCard.BackgroundColor3 = COLORS.card
+statusCard.BackgroundColor3 = COLORS.cardAlt
 statusCard.BorderSizePixel = 0
 statusCard.Parent = window
 addCorner(statusCard, 9)
@@ -200,7 +198,7 @@ local function createSection(parent, heading, detail, actions)
 	card.Name = heading
 	card.Size = UDim2.new(1, -6, 0, 0)
 	card.AutomaticSize = Enum.AutomaticSize.Y
-	card.BackgroundColor3 = Color3.fromRGB(25, 38, 31)
+	card.BackgroundColor3 = COLORS.cardAlt
 	card.BorderSizePixel = 0
 	card.Parent = parent
 	addCorner(card, 9)
@@ -248,10 +246,34 @@ createSection(scroll, "إدارة الميزانية", "الرصيد والإن�
 	{ label = "بيانات الميزانية غير متاحة" },
 })
 
+local floatingButton = Instance.new("TextButton")
+floatingButton.Name = "FloatingToggleButton"
+floatingButton.AnchorPoint = Vector2.new(1, 1)
+floatingButton.Position = UDim2.new(1, -22, 1, -120)
+floatingButton.Size = UDim2.new(0, 56, 0, 56)
+floatingButton.BackgroundColor3 = COLORS.green
+floatingButton.BorderSizePixel = 0
+floatingButton.Font = Enum.Font.GothamBold
+floatingButton.Text = "AI"
+floatingButton.TextColor3 = COLORS.text
+floatingButton.TextSize = 17
+floatingButton.Active = true
+floatingButton.Selectable = true
+floatingButton.ZIndex = 50
+floatingButton.Parent = screen
+addCorner(floatingButton, 28)
+addStroke(floatingButton, COLORS.gold, 2)
+
 local dragging = false
 local dragInput
 local dragStart
 local startPosition
+
+local floatingDragging = false
+local floatingInput
+local floatingDragStart
+local floatingStartPosition
+local floatingMoved = false
 
 header.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -272,7 +294,17 @@ header.InputChanged:Connect(function(input)
 	end
 end)
 
-globalDragConnection = UserInputService.InputChanged:Connect(function(input)
+floatingButton.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		floatingDragging = true
+		floatingInput = input
+		floatingDragStart = Vector2.new(input.Position.X, input.Position.Y)
+		floatingStartPosition = floatingButton.Position
+		floatingMoved = false
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
 	if dragging and input == dragInput then
 		local delta = input.Position - dragStart
 		window.Position = UDim2.new(
@@ -281,5 +313,39 @@ globalDragConnection = UserInputService.InputChanged:Connect(function(input)
 			startPosition.Y.Scale,
 			startPosition.Y.Offset + delta.Y
 		)
+	end
+
+	if floatingDragging
+		and (input == floatingInput or input.UserInputType == Enum.UserInputType.MouseMovement) then
+		local pointerPosition = Vector2.new(input.Position.X, input.Position.Y)
+		local delta = pointerPosition - floatingDragStart
+		if delta.Magnitude > 6 then
+			floatingMoved = true
+		end
+		if floatingMoved then
+			local viewport = screen.AbsoluteSize
+			local buttonSize = floatingButton.AbsoluteSize
+			local xOffset = math.clamp(
+				floatingStartPosition.X.Offset + delta.X,
+				-viewport.X + buttonSize.X,
+				-buttonSize.X
+			)
+			local yOffset = math.clamp(
+				floatingStartPosition.Y.Offset + delta.Y,
+				-viewport.Y + buttonSize.Y,
+				-buttonSize.Y
+			)
+			floatingButton.Position = UDim2.new(1, xOffset, 1, yOffset)
+		end
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	if floatingDragging and input == floatingInput then
+		floatingDragging = false
+		if not floatingMoved then
+			window.Visible = not window.Visible
+		end
+		floatingInput = nil
 	end
 end)
