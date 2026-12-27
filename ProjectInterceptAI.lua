@@ -200,7 +200,7 @@ local function createSection(parent, heading, detail, actions)
 	card.Name = heading
 	card.Size = UDim2.new(1, -6, 0, 0)
 	card.AutomaticSize = Enum.AutomaticSize.Y
-	card.BackgroundColor3 = COLORS.cardAlt
+	card.BackgroundColor3 = Color3.fromRGB(25, 38, 31)
 	card.BorderSizePixel = 0
 	card.Parent = parent
 	addCorner(card, 9)
