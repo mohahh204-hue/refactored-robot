@@ -8,6 +8,9 @@
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local PathfindingService = game:GetService("PathfindingService")
+
+local player = Players.LocalPlayer
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local previousGui = playerGui:FindFirstChild("ProjectInterceptAI")
@@ -179,7 +182,7 @@ local function makeButton(parent, buttonText, position, size, color)
 	return button
 end
 
-local movementCard = makeCard("MOVEMENT — DEMO", 120)
+local movementCard = makeCard("MOVEMENT — CHARACTER", 120)
 local track = Instance.new("Frame")
 track.Size = UDim2.new(1, -24, 0, 18)
 track.Position = UDim2.fromOffset(12, 35)
@@ -198,7 +201,7 @@ local movementNote = Instance.new("TextLabel")
 movementNote.Size = UDim2.new(1, -24, 0, 18)
 movementNote.Position = UDim2.fromOffset(12, 57)
 movementNote.BackgroundTransparency = 1
-movementNote.Text = "المؤشر يتحرك داخل الواجهة فقط؛ الشخصية لا تتحرك."
+movementNote.Text = "تشغيل هذا الزر يحرك شخصيتك المحلية داخل التجربة."
 movementNote.TextColor3 = COLORS.MUTED
 movementNote.TextSize = 9
 movementNote.TextWrapped = true
@@ -279,8 +282,8 @@ refreshDemoNumbers()
 movementButton.Activated:Connect(function()
 	demoRunning = not demoRunning
 	if demoRunning then
-		movementButton.Text = "إيقاف محاكاة الحركة"
-		status.Text = "● DEMO ACTIVE — حركة واجهة فقط"
+		movementButton.Text = "إيقاف حركة الشخصية"
+		status.Text = "● CHARACTER ACTIVE — تتحرك شخصيتك"
 		status.TextColor3 = COLORS.GREEN
 		task.spawn(function()
 			while demoRunning do
@@ -302,10 +305,83 @@ movementButton.Activated:Connect(function()
 				activeTween.Completed:Wait()
 			end
 		end)
+		task.spawn(function()
+			local waypointIndex = 1
+			while demoRunning do
+				local character = player.Character or player.CharacterAdded:Wait()
+				local humanoid = character:FindFirstChildOfClass("Humanoid")
+				local root = character:FindFirstChild("HumanoidRootPart")
+
+				if humanoid and root and humanoid.Health > 0 then
+					local waypointsFolder = workspace:FindFirstChild("AIWaypoints")
+					local targets = {}
+
+					if waypointsFolder then
+						local waypointParts = {}
+						for _, waypoint in ipairs(waypointsFolder:GetChildren()) do
+							if waypoint:IsA("BasePart") then
+								table.insert(waypointParts, waypoint)
+							end
+						end
+						table.sort(waypointParts, function(a, b)
+							return a.Name < b.Name
+						end)
+						for _, waypoint in ipairs(waypointParts) do
+							table.insert(targets, waypoint.Position)
+						end
+					end
+
+					if #targets == 0 then
+						targets = {
+							root.Position + root.CFrame.LookVector * 18,
+							root.Position + root.CFrame.RightVector * 18,
+							root.Position - root.CFrame.LookVector * 18,
+							root.Position - root.CFrame.RightVector * 18,
+						}
+					end
+
+					if #targets > 0 then
+						local target = targets[((waypointIndex - 1) % #targets) + 1]
+						waypointIndex += 1
+
+						local path = PathfindingService:CreatePath({
+							AgentRadius = 2,
+							AgentHeight = 5,
+							AgentCanJump = true,
+						})
+						path:ComputeAsync(root.Position, target)
+
+						if path.Status == Enum.PathStatus.Success then
+							for _, waypoint in ipairs(path:GetWaypoints()) do
+								if not demoRunning then break end
+								humanoid:MoveTo(waypoint.Position)
+								if waypoint.Action == Enum.PathWaypointAction.Jump then
+									humanoid.Jump = true
+								end
+								task.wait(0.25)
+							end
+							task.wait(0.5)
+						else
+							task.wait(1)
+						end
+					else
+						task.wait(1)
+					end
+				else
+					task.wait(1)
+				end
+			end
+		end)
 	else
 		if activeTween then activeTween:Cancel() end
-		movementButton.Text = "بدء محاكاة الحركة"
-		status.Text = "● DEMO READY — محاكاة محلية فقط"
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if humanoid and root then
+			humanoid:MoveTo(root.Position)
+		end
+		movementButton.Text = "بدء حركة الشخصية"
+		status.Text = "● CHARACTER STOPPED"
 		status.TextColor3 = COLORS.MUTED
 	end
 end)
