@@ -1,176 +1,396 @@
--- PROJECT INTERCEPT AI V2
--- Military Mobile Interface
--- UI prototype
+--================================================
+-- PROJECT INTERCEPT AI V4.2
+-- PRESENTATION DEMO ONLY
+-- All movement, purchases, inventory, and funds below are simulated in this UI.
+-- No character control, game remotes, or real transactions are performed.
+--================================================
 
 local Players = game:GetService("Players")
-local UIS = game:GetService("UserInputService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
 
-local Player = Players.LocalPlayer
-local PlayerGui = Player:WaitForChild("PlayerGui")
-
-local Old = PlayerGui:FindFirstChild("InterceptV2")
-if Old then Old:Destroy() end
-
-local GUI = Instance.new("ScreenGui")
-GUI.Name = "InterceptV2"
-GUI.ResetOnSpawn = false
-GUI.DisplayOrder = 999
-GUI.Parent = PlayerGui
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+local previousGui = playerGui:FindFirstChild("ProjectInterceptAI")
+if previousGui then
+	previousGui:Destroy()
+end
 
 local COLORS = {
-    bg = Color3.fromRGB(12, 17, 15),
-    panel = Color3.fromRGB(23, 32, 27),
-    green = Color3.fromRGB(76, 145, 91),
-    gold = Color3.fromRGB(207, 170, 75),
-    white = Color3.fromRGB(235, 240, 235),
-    red = Color3.fromRGB(180, 65, 65)
+	GOLD = Color3.fromRGB(225, 185, 85),
+	DARK = Color3.fromRGB(13, 19, 16),
+	PANEL = Color3.fromRGB(23, 32, 26),
+	GREEN = Color3.fromRGB(39, 105, 65),
+	RED = Color3.fromRGB(145, 53, 48),
+	WHITE = Color3.fromRGB(235, 240, 235),
+	MUTED = Color3.fromRGB(145, 160, 148),
 }
 
-local function Round(obj, radius)
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, radius)
-    c.Parent = obj
+local function addCorner(object, radius)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, radius)
+	corner.Parent = object
 end
 
-local function Stroke(obj, color)
-    local s = Instance.new("UIStroke")
-    s.Color = color
-    s.Thickness = 1.5
-    s.Parent = obj
+local function addStroke(object, color, thickness)
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = color
+	stroke.Thickness = thickness or 1
+	stroke.Parent = object
 end
 
--- Floating AI Button
+local gui = Instance.new("ScreenGui")
+gui.Name = "ProjectInterceptAI"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999
+gui.Parent = playerGui
 
-local Toggle = Instance.new("TextButton")
-Toggle.Size = UDim2.fromOffset(58, 58)
-Toggle.Position = UDim2.new(0, 20, 0.5, -29)
-Toggle.BackgroundColor3 = COLORS.panel
-Toggle.Text = "AI"
-Toggle.TextColor3 = COLORS.gold
-Toggle.TextSize = 22
-Toggle.Font = Enum.Font.GothamBold
-Toggle.Parent = GUI
-Round(Toggle, 50)
-Stroke(Toggle, COLORS.gold)
+local floating = Instance.new("TextButton")
+floating.Name = "AI_Button"
+floating.Size = UDim2.fromOffset(58, 58)
+floating.Position = UDim2.new(0, 18, 0.5, -29)
+floating.BackgroundColor3 = COLORS.PANEL
+floating.Text = "AI"
+floating.TextColor3 = COLORS.GOLD
+floating.TextSize = 22
+floating.Font = Enum.Font.GothamBold
+floating.Active = true
+floating.Parent = gui
+addCorner(floating, 29)
+addStroke(floating, COLORS.GOLD, 2)
 
--- Main Window
+local menu = Instance.new("Frame")
+menu.Name = "MainMenu"
+menu.AnchorPoint = Vector2.new(0.5, 0.5)
+menu.Position = UDim2.fromScale(0.5, 0.5)
+menu.Size = UDim2.new(0.9, 0, 0.82, 0)
+menu.BackgroundColor3 = COLORS.DARK
+menu.Visible = false
+menu.Parent = gui
+addCorner(menu, 14)
+addStroke(menu, COLORS.GOLD, 1.5)
 
-local Main = Instance.new("Frame")
-Main.Size = UDim2.fromOffset(320, 390)
-Main.Position = UDim2.new(0.5, -160, 0.5, -195)
-Main.BackgroundColor3 = COLORS.bg
-Main.Visible = false
-Main.Parent = GUI
-Round(Main, 12)
-Stroke(Main, COLORS.green)
+local sizeConstraint = Instance.new("UISizeConstraint")
+sizeConstraint.MinSize = Vector2.new(300, 390)
+sizeConstraint.MaxSize = Vector2.new(460, 620)
+sizeConstraint.Parent = menu
 
-local Header = Instance.new("TextLabel")
-Header.Size = UDim2.new(1, -45, 0, 55)
-Header.Position = UDim2.fromOffset(12, 0)
-Header.BackgroundTransparency = 1
-Header.Text = "PROJECT INTERCEPT"
-Header.TextColor3 = COLORS.gold
-Header.TextSize = 19
-Header.Font = Enum.Font.GothamBold
-Header.TextXAlignment = Enum.TextXAlignment.Left
-Header.Parent = Main
+local header = Instance.new("TextLabel")
+header.Size = UDim2.new(1, -60, 0, 34)
+header.Position = UDim2.fromOffset(15, 8)
+header.BackgroundTransparency = 1
+header.Text = "PROJECT INTERCEPT AI"
+header.TextColor3 = COLORS.GOLD
+header.TextSize = 17
+header.Font = Enum.Font.GothamBold
+header.TextXAlignment = Enum.TextXAlignment.Left
+header.Parent = menu
 
-local Close = Instance.new("TextButton")
-Close.Size = UDim2.fromOffset(35, 35)
-Close.Position = UDim2.new(1, -42, 0, 10)
-Close.Text = "X"
-Close.TextColor3 = COLORS.white
-Close.BackgroundColor3 = COLORS.red
-Close.Font = Enum.Font.GothamBold
-Close.Parent = Main
-Round(Close, 8)
+local watermark = Instance.new("TextLabel")
+watermark.Size = UDim2.new(1, -60, 0, 18)
+watermark.Position = UDim2.fromOffset(15, 39)
+watermark.BackgroundTransparency = 1
+watermark.Text = "DEMO SIMULATION • NO LIVE GAME ACTIONS"
+watermark.TextColor3 = COLORS.MUTED
+watermark.TextSize = 9
+watermark.Font = Enum.Font.Gotham
+watermark.TextXAlignment = Enum.TextXAlignment.Left
+watermark.Parent = menu
 
-local Status = Instance.new("TextLabel")
-Status.Size = UDim2.new(1, -24, 0, 35)
-Status.Position = UDim2.fromOffset(12, 57)
-Status.BackgroundColor3 = COLORS.panel
-Status.Text = "● النظام جاهز"
-Status.TextColor3 = COLORS.green
-Status.Font = Enum.Font.GothamBold
-Status.TextSize = 14
-Status.Parent = Main
-Round(Status, 7)
+local closeButton = Instance.new("TextButton")
+closeButton.Name = "Close"
+closeButton.Size = UDim2.fromOffset(34, 34)
+closeButton.Position = UDim2.new(1, -46, 0, 10)
+closeButton.BackgroundColor3 = COLORS.RED
+closeButton.Text = "X"
+closeButton.TextColor3 = COLORS.WHITE
+closeButton.TextSize = 16
+closeButton.Font = Enum.Font.GothamBold
+closeButton.Parent = menu
+addCorner(closeButton, 8)
 
-local Sections = {
-    "🤖 تشغيل المساعد",
-    "🚀 إدارة الصواريخ",
-    "🛡️ الدفاع الجوي",
-    "🏗️ تنظيم القاعدة",
-    "💰 إدارة الميزانية",
-    "⚙️ الإعدادات"
-}
+local status = Instance.new("TextLabel")
+status.Name = "Status"
+status.Size = UDim2.new(1, -30, 0, 38)
+status.Position = UDim2.fromOffset(15, 64)
+status.BackgroundColor3 = COLORS.PANEL
+status.Text = "● DEMO READY — محاكاة محلية فقط"
+status.TextColor3 = COLORS.MUTED
+status.TextSize = 11
+status.TextWrapped = true
+status.Font = Enum.Font.GothamBold
+status.Parent = menu
+addCorner(status, 8)
 
-local function CreateButton(text, y)
-    local B = Instance.new("TextButton")
-    B.Size = UDim2.new(1, -24, 0, 43)
-    B.Position = UDim2.fromOffset(12, y)
-    B.BackgroundColor3 = COLORS.panel
-    B.Text = text
-    B.TextColor3 = COLORS.white
-    B.TextSize = 15
-    B.Font = Enum.Font.GothamBold
-    B.Parent = Main
-    Round(B, 8)
-    Stroke(B, COLORS.green)
-    return B
+local funds = 6248354
+local nuclearCount = 2
+local demoRunning = false
+local activeTween
+
+local content = Instance.new("ScrollingFrame")
+content.Name = "DemoSections"
+content.Position = UDim2.fromOffset(15, 111)
+content.Size = UDim2.new(1, -30, 1, -126)
+content.BackgroundTransparency = 1
+content.BorderSizePixel = 0
+content.ScrollBarThickness = 4
+content.ScrollBarImageColor3 = COLORS.GOLD
+content.AutomaticCanvasSize = Enum.AutomaticSize.Y
+content.CanvasSize = UDim2.new()
+content.Parent = menu
+
+local list = Instance.new("UIListLayout")
+list.Padding = UDim.new(0, 8)
+list.SortOrder = Enum.SortOrder.LayoutOrder
+list.Parent = content
+
+local function makeCard(titleText, height)
+	local card = Instance.new("Frame")
+	card.Size = UDim2.new(1, -5, 0, height)
+	card.BackgroundColor3 = COLORS.PANEL
+	card.Parent = content
+	addCorner(card, 9)
+	addStroke(card, COLORS.GREEN, 1)
+
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(1, -20, 0, 22)
+	title.Position = UDim2.fromOffset(10, 7)
+	title.BackgroundTransparency = 1
+	title.Text = titleText
+	title.TextColor3 = COLORS.GOLD
+	title.TextSize = 13
+	title.Font = Enum.Font.GothamBold
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.Parent = card
+	return card
 end
 
-for i, name in ipairs(Sections) do
-    local Button = CreateButton(name, 105 + (i - 1) * 48)
-
-    Button.Activated:Connect(function()
-        Status.Text = "● تم اختيار: " .. name
-    end)
+local function makeButton(parent, buttonText, position, size, color)
+	local button = Instance.new("TextButton")
+	button.Size = size
+	button.Position = position
+	button.BackgroundColor3 = color
+	button.Text = buttonText
+	button.TextColor3 = COLORS.WHITE
+	button.TextSize = 11
+	button.Font = Enum.Font.GothamBold
+	button.Parent = parent
+	addCorner(button, 7)
+	return button
 end
 
-Toggle.Activated:Connect(function()
-    Main.Visible = not Main.Visible
+local movementCard = makeCard("MOVEMENT — DEMO", 120)
+local track = Instance.new("Frame")
+track.Size = UDim2.new(1, -24, 0, 18)
+track.Position = UDim2.fromOffset(12, 35)
+track.BackgroundColor3 = COLORS.DARK
+track.Parent = movementCard
+addCorner(track, 9)
+
+local marker = Instance.new("Frame")
+marker.Size = UDim2.fromOffset(14, 14)
+marker.Position = UDim2.new(0, 2, 0.5, -7)
+marker.BackgroundColor3 = COLORS.GOLD
+marker.Parent = track
+addCorner(marker, 7)
+
+local movementNote = Instance.new("TextLabel")
+movementNote.Size = UDim2.new(1, -24, 0, 18)
+movementNote.Position = UDim2.fromOffset(12, 57)
+movementNote.BackgroundTransparency = 1
+movementNote.Text = "المؤشر يتحرك داخل الواجهة فقط؛ الشخصية لا تتحرك."
+movementNote.TextColor3 = COLORS.MUTED
+movementNote.TextSize = 9
+movementNote.TextWrapped = true
+movementNote.Font = Enum.Font.Gotham
+movementNote.Parent = movementCard
+
+local movementButton = makeButton(
+	movementCard,
+	"بدء محاكاة الحركة",
+	UDim2.fromOffset(12, 82),
+	UDim2.new(1, -24, 0, 28),
+	COLORS.GREEN
+)
+
+local nuclearCard = makeCard("NUCLEAR POWER PLANT — DEMO", 125)
+local nuclearInfo = Instance.new("TextLabel")
+nuclearInfo.Size = UDim2.new(1, -24, 0, 34)
+nuclearInfo.Position = UDim2.fromOffset(12, 32)
+nuclearInfo.BackgroundTransparency = 1
+nuclearInfo.TextColor3 = COLORS.WHITE
+nuclearInfo.TextSize = 11
+nuclearInfo.Font = Enum.Font.Gotham
+nuclearInfo.TextXAlignment = Enum.TextXAlignment.Left
+nuclearInfo.Parent = nuclearCard
+
+local function refreshDemoNumbers()
+	local price = 4000000 * (2 ^ math.max(0, nuclearCount - 2))
+	nuclearInfo.Text = string.format(
+		"الرصيد التجريبي: $%s\nالمحطات التجريبية: %d  •  السعر التالي: $%s",
+		string.format("%.0f", funds),
+		nuclearCount,
+		string.format("%.0f", price)
+	)
+end
+
+local purchaseButton = makeButton(
+	nuclearCard,
+	"محاكاة شراء (تجريبي فقط)",
+	UDim2.fromOffset(12, 79),
+	UDim2.new(1, -24, 0, 30),
+	COLORS.GREEN
+)
+
+local defenseCard = makeCard("DEFENSE — DEMO", 88)
+local defenseNote = Instance.new("TextLabel")
+defenseNote.Size = UDim2.new(1, -24, 0, 22)
+defenseNote.Position = UDim2.fromOffset(12, 31)
+defenseNote.BackgroundTransparency = 1
+defenseNote.Text = "التعبئة والمخزون هنا قيم توضيحية فقط."
+defenseNote.TextColor3 = COLORS.MUTED
+defenseNote.TextSize = 10
+defenseNote.TextXAlignment = Enum.TextXAlignment.Left
+defenseNote.Parent = defenseCard
+
+local ammoCount = 0
+local ammoButton = makeButton(
+	defenseCard,
+	"محاكاة تعبئة المخزون: 0",
+	UDim2.fromOffset(12, 57),
+	UDim2.new(1, -24, 0, 24),
+	COLORS.GREEN
+)
+
+local budgetCard = makeCard("BASE & BUDGET — DEMO", 65)
+local budgetNote = Instance.new("TextLabel")
+budgetNote.Size = UDim2.new(1, -24, 0, 24)
+budgetNote.Position = UDim2.fromOffset(12, 31)
+budgetNote.BackgroundTransparency = 1
+budgetNote.Text = "لا يتم بناء القاعدة أو قراءة/تغيير رصيد اللعبة."
+budgetNote.TextColor3 = COLORS.MUTED
+budgetNote.TextSize = 10
+budgetNote.TextWrapped = true
+budgetNote.TextXAlignment = Enum.TextXAlignment.Left
+budgetNote.Parent = budgetCard
+
+refreshDemoNumbers()
+
+movementButton.Activated:Connect(function()
+	demoRunning = not demoRunning
+	if demoRunning then
+		movementButton.Text = "إيقاف محاكاة الحركة"
+		status.Text = "● DEMO ACTIVE — حركة واجهة فقط"
+		status.TextColor3 = COLORS.GREEN
+		task.spawn(function()
+			while demoRunning do
+				activeTween = TweenService:Create(
+					marker,
+					TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+					{ Position = UDim2.new(1, -16, 0.5, -7) }
+				)
+				activeTween:Play()
+				activeTween.Completed:Wait()
+				if not demoRunning then break end
+
+				activeTween = TweenService:Create(
+					marker,
+					TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+					{ Position = UDim2.new(0, 2, 0.5, -7) }
+				)
+				activeTween:Play()
+				activeTween.Completed:Wait()
+			end
+		end)
+	else
+		if activeTween then activeTween:Cancel() end
+		movementButton.Text = "بدء محاكاة الحركة"
+		status.Text = "● DEMO READY — محاكاة محلية فقط"
+		status.TextColor3 = COLORS.MUTED
+	end
 end)
 
-Close.Activated:Connect(function()
-    Main.Visible = false
+purchaseButton.Activated:Connect(function()
+	local price = 4000000 * (2 ^ math.max(0, nuclearCount - 2))
+	if funds < price then
+		status.Text = "الرصيد التجريبي لا يكفي — لا توجد عملية شراء حقيقية"
+		return
+	end
+	funds -= price
+	nuclearCount += 1
+	refreshDemoNumbers()
+	status.Text = "تم تحديث أرقام العرض فقط؛ لم يتم شراء شيء في اللعبة."
 end)
 
--- Drag floating button
+ammoButton.Activated:Connect(function()
+	ammoCount += 1
+	ammoButton.Text = "محاكاة تعبئة المخزون: " .. ammoCount
+	status.Text = "تم تحديث عداد العرض فقط؛ لم يتم تعبئة دفاعات اللعبة."
+end)
+
+closeButton.Activated:Connect(function()
+	menu.Visible = false
+end)
 
 local dragging = false
+local moved = false
+local pressInput
+local dragInput
 local dragStart
-local startPos
+local startPosition
 
-Toggle.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.Touch
-    or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = true
-        dragStart = input.Position
-        startPos = Toggle.Position
-    end
+floating.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch
+		or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		moved = false
+		pressInput = input
+		dragStart = input.Position
+		startPosition = floating.Position
+	end
 end)
 
-UIS.InputChanged:Connect(function(input)
-    if dragging and (
-        input.UserInputType == Enum.UserInputType.Touch
-        or input.UserInputType == Enum.UserInputType.MouseMovement
-    ) then
-        local delta = input.Position - dragStart
-        Toggle.Position = UDim2.new(
-            startPos.X.Scale,
-            startPos.X.Offset + delta.X,
-            startPos.Y.Scale,
-            startPos.Y.Offset + delta.Y
-        )
-    end
+floating.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch
+		or input.UserInputType == Enum.UserInputType.MouseMovement then
+		dragInput = input
+	end
 end)
 
-UIS.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.Touch
-    or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = false
-    end
+UserInputService.InputChanged:Connect(function(input)
+	if not dragging then return end
+	if input ~= dragInput and input.UserInputType ~= Enum.UserInputType.MouseMovement then
+		return
+	end
+
+	local delta = input.Position - dragStart
+	if delta.Magnitude > 8 then moved = true end
+	if moved then
+		local viewport = gui.AbsoluteSize
+		local buttonSize = floating.AbsoluteSize
+		local x = math.clamp(startPosition.X.Offset + delta.X, 0, viewport.X - buttonSize.X)
+		local y = math.clamp(
+			viewport.Y * startPosition.Y.Scale + startPosition.Y.Offset + delta.Y,
+			0,
+			viewport.Y - buttonSize.Y
+		)
+		floating.Position = UDim2.fromOffset(x, y)
+	end
 end)
 
-print("PROJECT INTERCEPT AI V2 LOADED")
+UserInputService.InputEnded:Connect(function(input)
+	local released = input == pressInput
+		or (pressInput
+			and pressInput.UserInputType == Enum.UserInputType.MouseButton1
+			and input.UserInputType == Enum.UserInputType.MouseButton1)
+
+	if dragging and released then
+		dragging = false
+		if not moved then
+			menu.Visible = not menu.Visible
+		end
+		pressInput = nil
+	end
+end)
+
+print("PROJECT INTERCEPT AI V4.2 DEMO LOADED — UI SIMULATION ONLY")
