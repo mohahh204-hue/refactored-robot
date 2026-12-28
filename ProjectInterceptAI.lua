@@ -1,5 +1,5 @@
 -- Project Intercept AI - LocalScript for StarterPlayerScripts
--- Controls the server-owned Quartermaster NPC through a RemoteEvent.
+-- Starts and stops server-validated automatic purchases through a RemoteEvent.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
