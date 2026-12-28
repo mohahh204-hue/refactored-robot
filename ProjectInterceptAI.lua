@@ -89,7 +89,7 @@ local subtitle = Instance.new("TextLabel")
 subtitle.Size = UDim2.new(1, -65, 0, 18)
 subtitle.Position = UDim2.fromOffset(15, 37)
 subtitle.BackgroundTransparency = 1
-subtitle.Text = "تحكم خادمي بـ NPC • لا يتحكم بشخصية اللاعب"
+subtitle.Text = "مشتريات تلقائية • دون تحريك أو بناء"
 subtitle.TextColor3 = COLORS.muted
 subtitle.TextSize = 10
 subtitle.Font = Enum.Font.Gotham
@@ -173,8 +173,8 @@ local function makeCard(heading, detail, height)
 end
 
 local aiCard = makeCard(
-	"إدارة NPC",
-	"يتحرك إلى المتجر، يفحص خطة القاعدة، ثم ينفذ الشراء والوضع من الخادم عند توفر الرصيد.",
+	"إدارة المشتريات",
+	"يفحص قائمة العناصر ويشتري الناقص بالترتيب عند توفر الرصيد، ثم يخزنه بمخزون اللاعب.",
 	88
 )
 
@@ -193,17 +193,17 @@ corner(toggleAI, 7)
 
 makeCard(
 	"المتجر والشراء",
-	"الشراء يتحقق منه الخادم ويستخدم الرصيد الحالي. لا يتم النقر آلياً على واجهة SHOP أو REQUISITION.",
+	"الشراء والتحقق من الرصيد يتمان على الخادم. هذا نموذج متجر مستقل ولا ينقر زر SHOP الحالي.",
 	78
 )
 makeCard(
-	"تنظيم القاعدة",
-	"يضع NPC المباني في BuildSlots الفارغة وفق الخطة المحددة في سكربت الخادم.",
+	"المخزون",
+	"العناصر المشتراة تحفظ في Player.QuartermasterInventory. لا يتم وضع أو بناء العناصر.",
 	72
 )
 makeCard(
 	"الرصيد",
-	"دخل الأموال يبقى تابعاً لنظام لعبتك الحالي؛ لا يغيّر هذا LocalScript الرصيد.",
+	"يقرأ الخادم leaderstats.Cash فقط، ولا يضيف أموالاً أو يغيّر نظام الدخل.",
 	68
 )
 
