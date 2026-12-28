@@ -168,6 +168,12 @@ controlEvent.OnServerEvent:Connect(function(player, action)
 
 	local now = os.clock()
 	if lastRequestAt[player] and now - lastRequestAt[player] < 0.5 then
+		local currentState = agents[player]
+		sendStatus(
+			player,
+			"انتظر لحظة قبل إرسال طلب جديد",
+			currentState ~= nil and currentState.active
+		)
 		return
 	end
 	lastRequestAt[player] = now
@@ -178,8 +184,12 @@ controlEvent.OnServerEvent:Connect(function(player, action)
 	end
 
 	if action == "Start" then
-		if agents[player] then
-			sendStatus(player, "الشراء التلقائي يعمل بالفعل", true)
+		local currentState = agents[player]
+		if currentState then
+			local message = currentState.active
+				and "الشراء التلقائي يعمل بالفعل"
+				or "جارٍ إيقاف العملية السابقة؛ أعد المحاولة بعد لحظات"
+			sendStatus(player, message, currentState.active)
 			return
 		end
 
