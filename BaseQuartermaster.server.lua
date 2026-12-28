@@ -308,7 +308,7 @@ local function runAgent(player, state)
 end
 
 controlEvent.OnServerEvent:Connect(function(player, action)
-	if action ~= "Start" and action ~= "Stop" then
+	if action ~= "Hello" and action ~= "Start" and action ~= "Stop" then
 		return
 	end
 
@@ -317,6 +317,11 @@ controlEvent.OnServerEvent:Connect(function(player, action)
 		return
 	end
 	lastRequestAt[player] = now
+
+	if action == "Hello" then
+		sendStatus(player, "النظام الخادمي جاهز", agents[player] ~= nil)
+		return
+	end
 
 	if action == "Start" then
 		if agents[player] then
