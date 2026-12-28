@@ -113,7 +113,7 @@ status.Name = "Status"
 status.Size = UDim2.new(1, -30, 0, 42)
 status.Position = UDim2.fromOffset(15, 63)
 status.BackgroundColor3 = COLORS.panel
-status.Text = "● جاهز — اضغط تشغيل لبدء NPC"
+status.Text = "● جارٍ الاتصال بالخادم..."
 status.TextColor3 = COLORS.muted
 status.TextSize = 12
 status.TextWrapped = true
@@ -183,10 +183,11 @@ toggleAI.Name = "ToggleAI"
 toggleAI.Size = UDim2.new(1, -20, 0, 34)
 toggleAI.Position = UDim2.new(0, 10, 1, -42)
 toggleAI.BackgroundColor3 = COLORS.green
-toggleAI.Text = "تشغيل المساعد"
+toggleAI.Text = "جارٍ الاتصال بالخادم..."
 toggleAI.TextColor3 = COLORS.text
 toggleAI.TextSize = 12
 toggleAI.Font = Enum.Font.GothamBold
+toggleAI.Active = false
 toggleAI.Parent = aiCard
 corner(toggleAI, 7)
 
@@ -208,9 +209,10 @@ makeCard(
 
 local requestedRunning = false
 local requestPending = false
+local serverReady = false
 
 toggleAI.Activated:Connect(function()
-	if requestPending then
+	if requestPending or not serverReady then
 		return
 	end
 
@@ -231,6 +233,7 @@ controlEvent.OnClientEvent:Connect(function(kind, message, isRunning)
 	end
 
 	requestPending = false
+	serverReady = true
 	toggleAI.Active = true
 	status.Text = "● " .. tostring(message)
 	status.TextColor3 = isRunning and COLORS.green or COLORS.muted
@@ -238,6 +241,8 @@ controlEvent.OnClientEvent:Connect(function(kind, message, isRunning)
 	toggleAI.Text = requestedRunning and "إيقاف المساعد" or "تشغيل المساعد"
 	toggleAI.BackgroundColor3 = requestedRunning and COLORS.red or COLORS.green
 end)
+
+controlEvent:FireServer("Hello")
 
 floating.Activated:Connect(function()
 	menu.Visible = not menu.Visible
