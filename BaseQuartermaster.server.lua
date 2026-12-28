@@ -7,6 +7,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local controlEvent = ReplicatedStorage:FindFirstChild("QuartermasterControl")
+if controlEvent and not controlEvent:IsA("RemoteEvent") then
+	error("ReplicatedStorage.QuartermasterControl must be a RemoteEvent")
+end
+if not controlEvent then
+	controlEvent = Instance.new("RemoteEvent")
+	controlEvent.Name = "QuartermasterControl"
+	controlEvent.Parent = ReplicatedStorage
+end
+
 local SHOP_DESTINATION = Workspace:WaitForChild("ArmyShopDestination")
 local BASES = Workspace:WaitForChild("BasePlots")
 local NPC_TEMPLATE = ServerStorage:WaitForChild("QuartermasterRig")
@@ -30,16 +40,6 @@ local CATALOG = {
 		requires = { OilRig = 2 },
 	},
 }
-
-local controlEvent = ReplicatedStorage:FindFirstChild("QuartermasterControl")
-if controlEvent and not controlEvent:IsA("RemoteEvent") then
-	error("ReplicatedStorage.QuartermasterControl must be a RemoteEvent")
-end
-if not controlEvent then
-	controlEvent = Instance.new("RemoteEvent")
-	controlEvent.Name = "QuartermasterControl"
-	controlEvent.Parent = ReplicatedStorage
-end
 
 local inventoryRoot = ServerStorage:FindFirstChild("QuartermasterInventory")
 if not inventoryRoot then
